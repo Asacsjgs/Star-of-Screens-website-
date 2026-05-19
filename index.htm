@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <meta name="description" content="الموقع الرسمي لنجم الشاشات - تحميل تطبيق نجم الشاشات ومشغل القنوات الرسمي ومتابعة آخر التحديثات والأخبار.">
+    <meta name="keywords" content="نجم الشاشات, تطبيق نجم الشاشات, تحميل نجم الشاشات, BSR Player, قنوات بث مباشر">
+    <meta name="author" content="نجم الشاشات">
+
+    <title>نجم الشاشات - iOS Style</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-body: #121214;
+            --bg-header: rgba(30, 30, 32, 0.85);
+            --bg-card: #1e1e22;
+            --text-main: #ffffff;
+            --text-sub: #aeaeb2;
+            --border-color: #2c2c30;
+            --ios-blue: #007aff;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #f2f2f7;
+            --bg-header: rgba(255, 255, 255, 0.85);
+            --bg-card: #ffffff;
+            --text-main: #000000;
+            --text-sub: #8e8e93;
+            --border-color: #e5e5ea;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; transition: background-color 0.3s ease, color 0.3s ease; }
+        body { background-color: var(--bg-body); color: var(--text-main); padding-top: 90px; padding-bottom: 90px; }
+
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 65px;
+            background-color: var(--bg-header); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            display: flex; justify-content: space-between; align-items: center; padding: 0 20px; z-index: 1000; border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo { font-size: 20px; font-weight: 900; color: #ffffff !important; }
+        .header-controls { display: flex; align-items: center; gap: 15px; }
+
+        .theme-toggle {
+            background: rgba(142, 142, 147, 0.15); border: none; cursor: pointer;
+            width: 36px; height: 36px; border-radius: 50%; color: var(--text-main);
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .menu-btn { display: flex; flex-direction: column; justify-content: space-around; width: 26px; height: 18px; cursor: pointer; background: none; border: none; }
+        .menu-btn span { display: block; height: 3px; width: 100%; background-color: #ffffff !important; border-radius: 2px; }
+
+        .mobile-menu {
+            position: fixed; top: 65px; right: -100%; width: 280px; height: calc(100vh - 65px); background-color: var(--bg-card);
+            border-left: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 20px; gap: 10px; z-index: 999; transition: right 0.3s ease;
+            overflow-y: auto;
+        }
+        .mobile-menu.active { right: 0; }
+        .menu-title { font-size: 12px; color: var(--text-sub); font-weight: 700; margin-top: 15px; margin-bottom: 5px; padding-right: 5px; }
+        .menu-title:first-child { margin-top: 0; }
+        .mobile-menu a { color: var(--text-main); text-decoration: none; padding: 12px 15px; background: rgba(142, 142, 147, 0.1); border-radius: 10px; font-size: 14px; display: flex; align-items: center; gap: 12px; }
+        .mobile-menu a i { font-size: 16px; width: 20px; text-align: center; }
+        
+        .link-app i { color: #007aff; }
+        .link-player i { color: #34c759; }
+        .link-tg i { color: #24A1DE; }
+        .link-yt i { color: #FF0000; }
+        .link-fb i { color: #1877F2; }
+
+        .container { max-width: 600px; margin: 0 auto; padding: 10px 20px; }
+        .app-section { display: none; }
+        .app-section.active-section { display: block; }
+
+        /* ستايل الكروت في الرئيسية مع التاريخ */
+        .ios-card {
+            background-color: var(--bg-card); border-radius: 20px; padding: 0; margin-bottom: 20px;
+            display: flex; flex-direction: column; border: 1px solid var(--border-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); overflow: hidden;
+        }
+        .card-img { width: 100%; max-height: 250px; object-fit: cover; display: none; border-bottom: 1px solid var(--border-color); }
+        .card-body { padding: 20px; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+        .card-details { display: flex; flex-direction: column; gap: 6px; flex-grow: 1; }
+        .card-date { font-size: 11px; color: var(--text-sub); font-weight: 500; margin-bottom: -2px; }
+        .card-details strong { font-size: 19px; font-weight: 800; }
+        .card-details span { font-size: 14px; color: var(--text-sub); line-height: 1.4; }
+        .ios-btn { color: #fff; padding: 8px 22px; border-radius: 25px; text-decoration: none; font-size: 14px; font-weight: 800; text-align: center; white-space: nowrap; }
+
+        /* ستايل كروت الأخبار السحابية مع التاريخ */
+        .news-card {
+            background-color: var(--bg-card); border-radius: 16px; padding: 0; margin-bottom: 15px;
+            border: 1px solid var(--border-color); display: flex; flex-direction: column; overflow: hidden;
+        }
+        .news-img { width: 100%; max-height: 250px; object-fit: cover; display: none; border-bottom: 1px solid var(--border-color); }
+        .news-content { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+        .news-header { display: flex; justify-content: space-between; align-items: center; }
+        .news-tag { background: rgba(0, 122, 255, 0.15); color: var(--ios-blue); padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+        .news-date { font-size: 12px; color: var(--text-sub); font-weight: 500; }
+        .news-card h3 { font-size: 18px; font-weight: 800; }
+        .news-card p { font-size: 14px; color: var(--text-sub); line-height: 1.5; }
+
+        .ios-tab-bar {
+            position: fixed; bottom: 0; left: 0; right: 0; height: 65px;
+            background-color: var(--bg-header); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; align-items: center; z-index: 1000;
+        }
+        .tab-item {
+            background: none; border: none; color: var(--text-sub); display: flex; flex-direction: column;
+            align-items: center; gap: 4px; cursor: pointer; font-size: 12px; font-weight: 700; width: 50%; height: 100%; justify-content: center;
+        }
+        .tab-item i { font-size: 20px; }
+        .tab-item.active-tab { color: var(--ios-blue); }
+
+        .loading, .no-data { text-align: center; color: var(--text-sub); padding: 50px 0; font-size: 15px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">نجم الشاشات</div>
+        <div class="header-controls">
+            <button class="theme-toggle" id="themeToggle">🌓</button>
+            <div class="menu-btn" id="menuBtn">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </header>
+
+    <nav class="mobile-menu" id="mobileMenu">
+        <div class="menu-title">تطبيقاتنا الرسمية</div>
+        <a href="https://shorturl.at/RMGUT" target="_blank" class="link-app"><i class="fa-solid fa-mobile-screen-button"></i> تحميل تطبيق نجم الشاشات</a>
+        <a href="https://play.google.com/store/apps/details?id=com.bsr.player.pro&utm_source=chatgpt.com" target="_blank" class="link-player"><i class="fa-solid fa-circle-play"></i> تحميل مشغل التطبيق</a>
+        <div class="menu-title">تابعنا على السوشيال ميديا</div>
+        <a href="https://t.me/azcajfaj" target="_blank" class="link-tg"><i class="fa-brands fa-telegram"></i> قناة تليكرام</a>
+        <a href="https://youtube.com/@screen.star123?si=tWR_J-uFMpfHIU-p" target="_blank" class="link-yt"><i class="fa-brands fa-youtube"></i> قناة يوتيوب</a>
+        <a href="https://www.facebook.com/share/18ZV6jb1iv/" target="_blank" class="link-fb"><i class="fa-brands fa-facebook"></i> صفحة فيسبوك</a>
+    </nav>
+
+    <main class="container">
+        <section id="mainSection" class="app-section active-section">
+            <div id="linksContainer"><div class="loading">جاري التحميل...</div></div>
+        </section>
+
+        <section id="newsSection" class="app-section">
+            <div id="newsContainer"><div class="loading">جاري جلب الأخبار...</div></div>
+        </section>
+    </main>
+
+    <nav class="ios-tab-bar">
+        <button class="tab-item active-tab" onclick="switchSection('mainSection', this)">
+            <i class="fa-solid fa-house"></i><span>الرئيسية</span>
+        </button>
+        <button class="tab-item" onclick="switchSection('newsSection', this)">
+            <i class="fa-solid fa-newspaper"></i><span>أخبار تطبيقي</span>
+        </button>
+    </nav>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = { databaseURL: "https://svhgshdhd-default-rtdb.firebaseio.com/" };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const linksContainer = document.getElementById('linksContainer');
+        const newsContainer = document.getElementById('newsContainer');
+
+        onValue(ref(db, 'posts'), (snapshot) => {
+            const data = snapshot.val();
+            linksContainer.innerHTML = '';
+            newsContainer.innerHTML = '';
+
+            let hasLinks = false, hasNews = false;
+
+            if (!data) {
+                linksContainer.innerHTML = '<div class="no-data">لا يوجد منشورات حالياً</div>';
+                newsContainer.innerHTML = '<div class="no-data">لا توجد أخبار حالياً</div>';
+                return;
+            }
+
+            // ترتيب المنشورات من الأحدث للأقدم
+            const keys = Object.keys(data).reverse();
+
+            keys.forEach(key => {
+                const item = data[key];
+                const showImg = item.image ? `style="display:block;" src="${item.image}"` : '';
+                const showBtn = item.url ? `<a href="${item.url}" target="_blank" class="ios-btn" style="background:${item.color || '#007aff'}">دخول</a>` : '';
+                const displayDate = item.date ? item.date : ''; // جلب التاريخ المرسل
+
+                if (item.target === 'news') {
+                    hasNews = true;
+                    newsContainer.innerHTML += `
+                        <div class="news-card">
+                            <img class="news-img" ${showImg}>
+                            <div class="news-content">
+                                <div class="news-header">
+                                    <span class="news-tag">تحديث</span>
+                                    <span class="news-date">${displayDate}</span>
+                                </div>
+                                <h3>${item.title}</h3>
+                                <p>${item.desc || ''}</p>
+                                ${showBtn ? '<div style="margin-top:10px; text-align:left;">'+showBtn+'</div>' : ''}
+                            </div>
+                        </div>`;
+                } else {
+                    hasLinks = true;
+                    linksContainer.innerHTML += `
+                        <div class="ios-card">
+                            <img class="card-img" ${showImg}>
+                            <div class="card-body">
+                                <div class="card-details">
+                                    ${displayDate ? '<span class="card-date">'+displayDate+'</span>' : ''}
+                                    <strong>${item.title}</strong>
+                                    <span>${item.desc || ''}</span>
+                                </div>
+                                ${showBtn}
+                            </div>
+                        </div>`;
+                }
+            });
+
+            if (!hasLinks) linksContainer.innerHTML = '<div class="no-data">لا يوجد منشورات حالياً</div>';
+            if (!hasNews) newsContainer.innerHTML = '<div class="no-data">لا توجد أخبار حالياً</div>';
+        });
+
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        menuBtn.addEventListener('click', () => { mobileMenu.classList.toggle('active'); });
+        mobileMenu.querySelectorAll('a').forEach(link => { link.addEventListener('click', () => { mobileMenu.classList.remove('active'); }); });
+        
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme') === 'light' ? '' : 'light');
+        });
+    </script>
+
+    <script>
+        function switchSection(sectionId, button) {
+            document.querySelectorAll('.app-section').forEach(sec => sec.classList.remove('active-section'));
+            document.querySelectorAll('.tab-item').forEach(tab => tab.classList.remove('active-tab'));
+            document.getElementById(sectionId).classList.add('active-section');
+            button.classList.add('active-tab');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
